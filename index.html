@@ -1,0 +1,283 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2970FF"/>
+<title>WinWinBot — Анкета верификации</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2970FF;--blue-dark:#1a56e8;--blue-light:#EEF3FF;
+  --green:#12B76A;--green-light:#ECFDF3;
+  --orange:#F79009;--orange-light:#FFF6E8;
+  --red:#F04438;
+  --gray:#667085;--gray-light:#F9FAFB;
+  --border:#E4E7EC;--text:#101828;--bg:#F5F7FF;--radius:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);background:var(--bg);padding:32px 16px 60px}
+.wrap{max-width:720px;margin:0 auto}
+.header{text-align:center;margin-bottom:32px}
+.header .logo-mark{width:52px;height:52px;border-radius:13px;background:#1D4ED8;color:#fff;font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.header h1{font-size:26px;font-weight:800;margin-bottom:6px}
+.header p{font-size:14px;color:var(--gray)}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+.verify-card{border:2px solid var(--blue);box-shadow:0 12px 32px rgba(41,112,255,.10);position:relative;overflow:hidden}
+.verify-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--blue),#4F90FF)}
+.form-step{font-size:15px;font-weight:800;color:var(--text);margin:20px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.form-step:first-child{margin-top:0}
+.form-step-num{background:var(--blue-light);color:var(--blue);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:#344054}
+.req{color:var(--red)}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:14px;outline:none;background:#fff;font-family:inherit;transition:.15s}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.08)}
+input[readonly]{background:#F8FAFC;color:var(--gray)}
+.small{font-size:12px;color:var(--gray);margin-top:3px;line-height:1.5}
+.upload{border:1.5px dashed var(--border);border-radius:10px;padding:14px 16px;color:var(--gray);cursor:pointer;background:#fff;text-align:center;transition:.15s}
+.upload:hover{border-color:#BFDBFE;color:var(--blue)}
+
+/* ── ПОДСКАЗКА (как на скрине) ── */
+.hint-box{
+  background:#FFFDE7;
+  border-left:4px solid #F79009;
+  border-radius:10px;
+  padding:14px 16px;
+  margin-top:10px;
+  display:none;
+}
+.hint-box-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#344054;margin-bottom:8px}
+.hint-box-title span{width:22px;height:22px;border-radius:50%;border:2px solid #2970FF;color:#2970FF;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.hint-box p{font-size:13px;color:#344054;line-height:1.65;margin:0}
+.hint-box strong{color:#101828}
+.hint-box .example{font-size:12px;color:var(--gray);margin-top:6px}
+
+.rs-error{font-size:12px;color:var(--red);margin-top:4px;display:none}
+.rs-ok{font-size:12px;color:var(--green);margin-top:4px;display:none}
+
+.checks{display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--gray-light);border-radius:12px;border:1px solid var(--border);margin-top:8px}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;cursor:pointer}
+.check span{flex:1}
+input[type="checkbox"]{width:18px;height:18px;min-width:18px;padding:0;margin:0;margin-top:1px;cursor:pointer;flex-shrink:0;accent-color:var(--blue)}
+
+.submit-btn{width:100%;padding:20px;font-size:17px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#2970FF 0%,#4F90FF 100%);box-shadow:0 6px 18px rgba(41,112,255,.22);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:24px;transition:transform .2s,box-shadow .2s}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(41,112,255,.32)}
+
+.status-pending{display:none;margin-top:16px;padding:16px 18px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:14px;font-weight:700;align-items:center;gap:10px}
+
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo-mark">WWB</div>
+    <h1>Анкета верификации партнёра</h1>
+    <p>Заполните данные — мы проверим и подключим вас к программе в течение 1 рабочего дня</p>
+  </div>
+
+  <div class="card verify-card">
+    <form id="partnerForm" onsubmit="submitForm(event)">
+      <div class="form-grid">
+
+        <!-- ШАГ 1: КОНТАКТНЫЕ ДАННЫЕ -->
+        <div class="form-step full"><div class="form-step-num">1</div> Контактные данные</div>
+        <div class="field full"><label>Имя</label><input type="text" value="Василий" readonly></div>
+        <div class="field"><label>Email</label><input type="email" value="vasily@example.com" readonly></div>
+        <div class="field"><label>Телефон</label><input type="tel" value="+7 900 123-45-67" readonly></div>
+        <div class="field"><label>Тип деятельности</label><input type="text" value="Интегратор / агентство" readonly></div>
+        <div class="field full"><label>Планируемое кол-во клиентов в месяц</label><input type="text" value="11–50" readonly></div>
+
+        <!-- ШАГ 2: ЮР. ДАННЫЕ -->
+        <div class="form-step full"><div class="form-step-num">2</div> Юридические данные</div>
+
+        <div class="field full">
+          <label>Тип организации <span class="req">*</span></label>
+          <select id="orgType" onchange="updateOrgType()" required>
+            <option value="">— Выберите —</option>
+            <option value="ooo">ООО</option>
+            <option value="ip">ИП</option>
+            <option value="ip_npd">ИП на НПД</option>
+            <option value="smz">Самозанятый (СМЗ)</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>ИНН <span class="req">*</span>
+            <span id="dadataStatus" style="font-size:11px;font-weight:600;margin-left:8px;color:#12B76A;display:none">✓ Данные подтверждены</span>
+          </label>
+          <input type="text" id="inn" maxlength="12" placeholder="Введите ИНН — данные подтянутся автоматически" oninput="this.value=this.value.replace(/\D/g,'')" required autocomplete="off">
+          <div class="small">При вводе ИНН автоматически подтягиваем наименование, ОГРН и адрес из ЕГРЮЛ/ЕГРИП</div>
+        </div>
+
+        <div class="field full">
+          <label>Наименование юр. лица <span class="req">*</span></label>
+          <input type="text" id="orgName" placeholder="Заполнится автоматически или введите вручную" required>
+        </div>
+
+        <div class="field">
+          <label>ОГРН / ОГРНИП</label>
+          <input type="text" id="ogrn" maxlength="15" placeholder="Заполнится автоматически" oninput="this.value=this.value.replace(/\D/g,'')">
+        </div>
+
+        <div class="field full" id="legalAddressGroup">
+          <label>Юридический адрес</label>
+          <input type="text" id="legalAddress" placeholder="Заполнится автоматически из ИНН">
+        </div>
+
+        <!-- ШАГ 3: БАНКОВСКИЕ РЕКВИЗИТЫ -->
+        <div class="form-step full"><div class="form-step-num">3</div> Банковские реквизиты и контакты</div>
+
+        <div class="field">
+          <label>БИК <span class="req">*</span></label>
+          <input type="text" id="bik" maxlength="9" placeholder="9 цифр" oninput="this.value=this.value.replace(/\D/g,'')" required>
+        </div>
+
+        <div class="field">
+          <label>Наименование банка <span class="req">*</span></label>
+          <input type="text" id="bankName" placeholder="Например: Сбербанк" required>
+        </div>
+
+        <div class="field full">
+          <label>Р/С <span class="req">*</span></label>
+          <input type="text" id="rs" maxlength="20" placeholder="20 цифр"
+            oninput="this.value=this.value.replace(/\D/g,'');validateRS(this)" required>
+          <div id="rsOk" class="rs-ok">✓ Формат счёта верный</div>
+          <div id="rsError" class="rs-error"></div>
+          <!-- ПОДСКАЗКА ПО РАСЧЁТНОМУ СЧЁТУ — как на скрине -->
+          <div class="hint-box" id="rsHintBox">
+            <div class="hint-box-title"><span>i</span> Расчётный счёт</div>
+            <p id="rsHintText"></p>
+            <p class="example" id="rsHintExample"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Кор. счёт <span class="req">*</span></label>
+          <input type="text" id="ks" maxlength="20" placeholder="20 цифр" oninput="this.value=this.value.replace(/\D/g,'')" required>
+        </div>
+
+        <div class="field full">
+          <label>Юзернейм в мессенджере (WA / TG / Max) <span class="req">*</span></label>
+          <input type="text" id="messenger" placeholder="@username или ссылка" required>
+        </div>
+
+        <div class="field full">
+          <label>Сайт / ресурс для привлечения клиентов <span class="req">*</span></label>
+          <input type="text" id="website" placeholder="https://site.ru или ссылка на канал" required>
+        </div>
+
+        <!-- ДОКУМЕНТЫ для СМЗ / ИП НПД -->
+        <div class="field full" id="docsGroup" style="display:none">
+          <div class="form-step" style="border:none;padding:0;margin-bottom:10px;border-bottom:none">
+            <div class="form-step-num">📎</div> Документы (для СМЗ / ИП на НПД) <span class="req">*</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+            <div class="upload" onclick="document.getElementById('passportFile').click()">
+              <input id="passportFile" type="file" accept="image/*,.pdf" style="display:none" onchange="showFileName(this,'passportLbl')">
+              <span id="passportLbl">📎 Паспорт (разворот с фото)</span>
+            </div>
+            <div class="upload" onclick="document.getElementById('regFile').click()">
+              <input id="regFile" type="file" accept="image/*,.pdf" style="display:none" onchange="showFileName(this,'regLbl')">
+              <span id="regLbl">📎 Регистрация паспорта</span>
+            </div>
+            <div class="upload" onclick="document.getElementById('taxFile').click()">
+              <input id="taxFile" type="file" accept="image/*,.pdf" style="display:none" onchange="showFileName(this,'taxLbl')">
+              <span id="taxLbl">📎 Справка из «Мой налог»</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <!-- СОГЛАСИЯ -->
+      <div class="checks">
+        <label class="check"><input type="checkbox" required><span>Даю согласие на обработку персональных данных по 152-ФЗ</span></label>
+        <label class="check"><input type="checkbox" required><span>Принимаю политику конфиденциальности</span></label>
+        <label class="check"><input type="checkbox" required><span>Принимаю оферту партнёрской программы</span></label>
+        <label class="check"><input type="checkbox"><span>Согласен получать рекламные материалы</span></label>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <span style="font-size:20px">📨</span> Отправить заявку на верификацию
+      </button>
+
+      <div id="statusPending" class="status-pending" style="display:none">
+        🕐 Заявка на рассмотрении — ответим в течение 1 рабочего дня
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<script>
+function updateOrgType() {
+  var t = document.getElementById('orgType').value;
+  var docsGroup = document.getElementById('docsGroup');
+  docsGroup.style.display = (t === 'smz' || t === 'ip_npd') ? 'block' : 'none';
+}
+
+function validateRS(input) {
+  var val = input.value;
+  var hintBox = document.getElementById('rsHintBox');
+  var hintText = document.getElementById('rsHintText');
+  var hintExample = document.getElementById('rsHintExample');
+  var rsOk = document.getElementById('rsOk');
+  var rsError = document.getElementById('rsError');
+  var orgType = document.getElementById('orgType').value;
+
+  // Скрываем всё по умолчанию
+  hintBox.style.display = 'none';
+  rsOk.style.display = 'none';
+  rsError.style.display = 'none';
+
+  if (val.length < 5) return;
+
+  var prefix5 = val.substring(0, 5);
+  var prefix6 = val.substring(0, 6);
+
+  // Определяем правильный префикс по типу организации
+  var rules = {
+    'ooo':    { prefix: '40702', label: 'ООО', example: '40702810500000012345' },
+    'ip':     { prefix: '40802', label: 'ИП', example: '40802810500000012345' },
+    'ip_npd': { prefix: '40802', label: 'ИП на НПД', example: '40802810500000012345' },
+    'smz':    { prefix: '40817', label: 'самозанятого', example: '40817810500000012345' },
+  };
+
+  var rule = rules[orgType];
+
+  if (rule) {
+    if (!val.startsWith(rule.prefix)) {
+      hintBox.style.display = 'block';
+      hintText.innerHTML = '<strong>Расчётный счёт</strong> ' + rule.label + ' — 20 цифр.<br>Должен начинаться с <strong>' + rule.prefix + '</strong>.';
+      hintExample.textContent = 'Пример: ' + rule.example;
+      rsError.style.display = 'none';
+      rsOk.style.display = 'none';
+    } else if (val.length === 20) {
+      hintBox.style.display = 'none';
+      rsOk.style.display = 'block';
+    }
+  }
+}
+
+function showFileName(input, labelId) {
+  if (input.files && input.files[0]) {
+    document.getElementById(labelId).textContent = '✅ ' + input.files[0].name;
+  }
+}
+
+function submitForm(e) {
+  e.preventDefault();
+  document.querySelector('.submit-btn').style.display = 'none';
+  var sp = document.getElementById('statusPending');
+  sp.style.display = 'flex';
+}
+</script>
+</body>
+</html>
